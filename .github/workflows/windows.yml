@@ -1,0 +1,122 @@
+name: Windows Release
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    name: Build Windows x64 exe and publish
+    runs-on: windows-2022
+
+    env:
+      QT_VERSION: 5.15.2
+      QT_ARCH: win64_msvc2019_64
+      BUILD_TYPE: Release
+      BUILD_DIR: ci/build_temp/actions-win-x64
+      PACKAGE_NAME: BlakQtScrcpy-win-x64
+      EXE_NAME: 调试专用版V1.1.exe
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4.1.1
+        with:
+          version: ${{ env.QT_VERSION }}
+          target: desktop
+          arch: ${{ env.QT_ARCH }}
+          cache: true
+
+      - name: Configure CMake
+        shell: pwsh
+        run: |
+          cmake -S . -B "${env:BUILD_DIR}" `
+            -G "Visual Studio 17 2022" `
+            -A x64 `
+            -DCMAKE_BUILD_TYPE="${env:BUILD_TYPE}" `
+            -DCMAKE_PREFIX_PATH="${env:Qt5_DIR}"
+
+      - name: Build
+        shell: pwsh
+        run: |
+          cmake --build "${env:BUILD_DIR}" --config "${env:BUILD_TYPE}" --parallel
+
+      - name: Package
+        id: package
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+
+          $outDir = Join-Path $env:GITHUB_WORKSPACE "output/x64/${env:BUILD_TYPE}"
+          $publishRoot = Join-Path $env:GITHUB_WORKSPACE 'publish'
+          $packageDir = Join-Path $publishRoot $env:PACKAGE_NAME
+          $zipPath = Join-Path $publishRoot "$($env:PACKAGE_NAME).zip"
+          $exePath = Join-Path $packageDir $env:EXE_NAME
+
+          if (Test-Path $packageDir) {
+            Remove-Item $packageDir -Recurse -Force
+          }
+          New-Item -ItemType Directory -Force -Path $packageDir | Out-Null
+
+          Copy-Item -Path (Join-Path $outDir '*') -Destination $packageDir -Recurse -Force
+          Copy-Item -Path (Join-Path $env:GITHUB_WORKSPACE 'keymap') -Destination (Join-Path $packageDir 'keymap') -Recurse -Force
+          Copy-Item -Path (Join-Path $env:GITHUB_WORKSPACE 'config') -Destination (Join-Path $packageDir 'config') -Recurse -Force
+
+          if (!(Test-Path $exePath)) {
+            throw "Built exe not found: $exePath"
+          }
+
+          windeployqt.exe --release "$exePath"
+
+          Remove-Item (Join-Path $packageDir 'iconengines') -Recurse -Force -ErrorAction SilentlyContinue
+          Remove-Item (Join-Path $packageDir 'translations') -Recurse -Force -ErrorAction SilentlyContinue
+          foreach ($dll in @('qgif.dll','qicns.dll','qico.dll','qsvg.dll','qtga.dll','qtiff.dll','qwbmp.dll','qwebp.dll')) {
+            Remove-Item (Join-Path $packageDir "imageformats/$dll") -Force -ErrorAction SilentlyContinue
+          }
+          Remove-Item (Join-Path $packageDir 'vc_redist.x64.exe') -Force -ErrorAction SilentlyContinue
+
+          if (Test-Path $zipPath) {
+            Remove-Item $zipPath -Force
+          }
+          Compress-Archive -Path (Join-Path $packageDir '*') -DestinationPath $zipPath -Force
+
+          "zip-path=$zipPath" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "zip-name=$($env:PACKAGE_NAME).zip" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.package.outputs.zip-name }}
+          path: ${{ steps.package.outputs.zip-path }}
+
+      - name: Update latest tag
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -f latest
+          git push origin latest --force
+
+      - name: Publish GitHub Release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Latest Windows Build
+          body: |
+            自动构建的 Windows x64 最新版本。
+
+            exe: 调试专用版V1.1.exe
+          files: ${{ steps.package.outputs.zip-path }}
+          make_latest: true
+          overwrite_files: true
