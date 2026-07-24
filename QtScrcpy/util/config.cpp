@@ -15,7 +15,7 @@
 #define COMMON_LANGUAGE_DEF "Auto"
 
 #define COMMON_TITLE_KEY "WindowTitle"
-#define COMMON_TITLE_DEF QString::fromUtf8("调试专用版V1.1")
+#define COMMON_TITLE_DEF QString::fromUtf8("调试专用版V1.2")
 
 #define COMMON_PUSHFILE_KEY "PushFilePath"
 #define COMMON_PUSHFILE_DEF "/sdcard/"

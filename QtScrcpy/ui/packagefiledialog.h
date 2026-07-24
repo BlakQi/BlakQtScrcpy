@@ -23,8 +23,13 @@ private:
     enum Operation {
         OpNone,
         OpLoadPackages,
+        OpLoadPackagesRoot,
         OpList,
+        OpListRunAs,
+        OpListRoot,
         OpListChildren,
+        OpListChildrenRunAs,
+        OpListChildrenRoot,
         OpDownloadPrepare,
         OpDownloadPull,
         OpDownloadCleanup,
@@ -53,11 +58,15 @@ private:
     void parseFileList(const QString &output);
     void loadChildren(QTreeWidgetItem *item);
     void requestFileList(const QString &path, Operation operation, const QString &status);
+    bool retryFileListWithRunAs(Operation operation, const QString &message);
+    bool retryFileListWithRoot(Operation operation, const QString &message);
+    bool retryLoadPackagesWithRoot(Operation operation, const QString &message);
     void addFileItems(const QString &output, QTreeWidgetItem *parent);
     QTreeWidgetItem *findItemByRemotePath(const QString &remotePath) const;
     QTreeWidgetItem *findItemByRemotePath(QTreeWidgetItem *parent, const QString &remotePath) const;
     QString findAdbProgram() const;
     QString packageName() const;
+    QString packageNameForPath(const QString &path) const;
     QString packagePath() const;
     QString normalizePackagePath(const QString &path) const;
     QString joinPackagePath(const QString &base, const QString &name) const;

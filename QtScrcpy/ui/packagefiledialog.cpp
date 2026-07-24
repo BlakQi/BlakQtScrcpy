@@ -199,6 +199,65 @@ void PackageFileDialog::requestFileList(const QString &path, Operation operation
     runAdb(QStringList() << "shell" << "ls" << "-la" << m_pendingListParentPath, operation, status);
 }
 
+bool PackageFileDialog::retryFileListWithRunAs(Operation operation, const QString &message)
+{
+    if (operation != OpList && operation != OpListChildren) {
+        return false;
+    }
+    if (!message.contains("Permission denied", Qt::CaseInsensitive)) {
+        return false;
+    }
+
+    QString pkg = packageNameForPath(m_pendingListParentPath);
+    if (pkg.isEmpty()) {
+        return false;
+    }
+
+    Operation retryOperation = operation == OpList ? OpListRunAs : OpListChildrenRunAs;
+    runAdb(QStringList() << "shell" << "run-as" << pkg << "ls" << "-la" << m_pendingListParentPath,
+           retryOperation,
+           tr("Loading files with app permission..."));
+    return true;
+}
+
+bool PackageFileDialog::retryFileListWithRoot(Operation operation, const QString &message)
+{
+    if (operation != OpList && operation != OpListRunAs
+            && operation != OpListChildren && operation != OpListChildrenRunAs) {
+        return false;
+    }
+    if (!message.contains("Permission denied", Qt::CaseInsensitive)
+            && !message.contains("not debuggable", Qt::CaseInsensitive)
+            && !message.contains("run-as", Qt::CaseInsensitive)) {
+        return false;
+    }
+
+    Operation retryOperation = (operation == OpList || operation == OpListRunAs)
+            ? OpListRoot
+            : OpListChildrenRoot;
+    QString command = QString("ls -la %1").arg(shellQuote(m_pendingListParentPath));
+    runAdb(QStringList() << "shell" << "su" << "0" << "sh" << "-c" << command,
+           retryOperation,
+           tr("Loading files with root permission..."));
+    return true;
+}
+
+bool PackageFileDialog::retryLoadPackagesWithRoot(Operation operation, const QString &message)
+{
+    if (operation != OpLoadPackages) {
+        return false;
+    }
+    if (!message.contains("Permission denied", Qt::CaseInsensitive)) {
+        return false;
+    }
+
+    QString command = QString("ls -1 %1").arg(shellQuote(kAndroidDataPath));
+    runAdb(QStringList() << "shell" << "su" << "0" << "sh" << "-c" << command,
+           OpLoadPackagesRoot,
+           tr("Loading packages with root permission..."));
+    return true;
+}
+
 void PackageFileDialog::loadChildren(QTreeWidgetItem *item)
 {
     if (!item || item->data(0, Qt::UserRole + 1).toString() != "d") {
@@ -488,8 +547,23 @@ void PackageFileDialog::onAdbFinished(int exitCode, QProcess::ExitStatus exitSta
         if (message.isEmpty()) {
             message = output.trimmed();
         }
+        if (retryLoadPackagesWithRoot(operation, message)) {
+            return;
+        }
+        if (retryFileListWithRunAs(operation, message)) {
+            return;
+        }
+        if (retryFileListWithRoot(operation, message)) {
+            return;
+        }
         if (message.isEmpty()) {
             message = tr("Failed. Check package name, debuggable flag and path.");
+        } else if (operation == OpListRoot || operation == OpListChildrenRoot || operation == OpLoadPackagesRoot) {
+            message = tr("Permission denied. Root permission is unavailable or was not granted: %1")
+                              .arg(message);
+        } else if (operation == OpListRunAs || operation == OpListChildrenRunAs) {
+            message = tr("Permission denied. The app is not debuggable and root fallback failed: %1")
+                              .arg(message);
         }
         m_statusLabel->setText(message);
         return;
@@ -497,6 +571,7 @@ void PackageFileDialog::onAdbFinished(int exitCode, QProcess::ExitStatus exitSta
 
     switch (operation) {
     case OpLoadPackages:
+    case OpLoadPackagesRoot:
         setBusy(false);
         parsePackages(output);
         if (!m_process) {
@@ -504,11 +579,15 @@ void PackageFileDialog::onAdbFinished(int exitCode, QProcess::ExitStatus exitSta
         }
         break;
     case OpList:
+    case OpListRunAs:
+    case OpListRoot:
         parseFileList(output);
         setBusy(false);
         m_statusLabel->setText(tr("Loaded"));
         break;
-    case OpListChildren: {
+    case OpListChildren:
+    case OpListChildrenRunAs:
+    case OpListChildrenRoot: {
         QTreeWidgetItem *parent = findItemByRemotePath(m_pendingListParentPath);
         addFileItems(output, parent);
         if (parent) {
@@ -722,18 +801,16 @@ QString PackageFileDialog::findAdbProgram() const
 {
     QStringList potentialPaths;
     potentialPaths << Config::getInstance().getAdbPath()
+                   << QString::fromLocal8Bit(qgetenv("QTSCRCPY_ADB_PATH"))
 #ifdef Q_OS_WIN32
                    << findRunningAdbPath()
                    << QStandardPaths::findExecutable("adb.exe")
+                   << QCoreApplication::applicationDirPath() + "/adb.exe"
 #else
                    << QStandardPaths::findExecutable("adb")
+                   << QCoreApplication::applicationDirPath() + "/adb"
 #endif
-                   << QString::fromLocal8Bit(qgetenv("QTSCRCPY_ADB_PATH"))
-#ifdef Q_OS_WIN32
-                   << QCoreApplication::applicationDirPath() + "/adb.exe";
-#else
-                   << QCoreApplication::applicationDirPath() + "/adb";
-#endif
+                   ;
 
     for (const QString &path : potentialPaths) {
         QFileInfo fileInfo(path);
@@ -747,6 +824,19 @@ QString PackageFileDialog::findAdbProgram() const
 QString PackageFileDialog::packageName() const
 {
     return m_packageBox ? m_packageBox->currentText().trimmed() : QString();
+}
+
+QString PackageFileDialog::packageNameForPath(const QString &path) const
+{
+    QString normalized = normalizePackagePath(path);
+    QString root = QString("%1/").arg(kAndroidDataPath);
+    if (!normalized.startsWith(root)) {
+        return packageName();
+    }
+    QString rest = normalized.mid(root.length());
+    int slash = rest.indexOf("/");
+    QString pkg = slash < 0 ? rest : rest.left(slash);
+    return pkg.trimmed();
 }
 
 QString PackageFileDialog::packagePath() const

@@ -304,6 +304,8 @@ Dialog::Dialog(QWidget *parent) : QWidget(parent), ui(new Ui::Widget)
 
     connect(&qsc::IDeviceManage::getInstance(), &qsc::IDeviceManage::deviceConnected, this, &Dialog::onDeviceConnected);
     connect(&qsc::IDeviceManage::getInstance(), &qsc::IDeviceManage::deviceDisconnected, this, &Dialog::onDeviceDisconnected);
+
+    QTimer::singleShot(0, this, &Dialog::on_updateDevice_clicked);
 }
 
 Dialog::~Dialog()
@@ -848,11 +850,23 @@ void Dialog::on_wirelessDisConnectBtn_clicked()
     if (checkAdbRun()) {
         return;
     }
-    QString addr = ui->deviceIpEdt->currentText().trimmed();
-    if (addr.contains("×")) {
-        addr = addr.left(addr.indexOf("×")).trimmed();
+    QString host;
+    QString port;
+    if (!parseAdbConnectAddress(ui->deviceIpEdt->currentText(),
+                                ui->devicePortEdt->currentText(),
+                                ui->devicePortEdt->lineEdit()->placeholderText(),
+                                host,
+                                port)) {
+        outLog("error: device address is null, skip wireless disconnect", false);
+        return;
     }
-    outLog("wireless disconnect...", false);
+    if (port.isEmpty()) {
+        outLog("error: device port is null, skip wireless disconnect", false);
+        return;
+    }
+
+    QString addr = host + ":" + port;
+    outLog(QString("wireless disconnect %1...").arg(addr), false);
     QStringList adbArgs;
     adbArgs << "disconnect";
     adbArgs << addr;
@@ -889,7 +903,8 @@ void Dialog::on_clearOut_clicked()
 
 void Dialog::on_stopAllServerBtn_clicked()
 {
-    on_disconnectAllBtn_clicked();
+    qsc::IDeviceManage::getInstance().disconnectAllDevice();
+    outLog("stop all server");
 }
 
 void Dialog::on_disconnectAllBtn_clicked()
@@ -1029,9 +1044,6 @@ int Dialog::findDeviceFromeSerialBox(bool wifi)
 
 void Dialog::on_wifiConnectBtn_clicked()
 {
-    on_stopAllServerBtn_clicked();
-    delayMs(200);
-
     on_updateDevice_clicked();
     delayMs(200);
 
@@ -1041,6 +1053,11 @@ void Dialog::on_wifiConnectBtn_clicked()
         return;
     }
     ui->serialBox->setCurrentIndex(firstUsbDevice);
+    QString usbSerial = ui->serialBox->currentText().trimmed();
+    if (qsc::IDeviceManage::getInstance().disconnectDevice(usbSerial)) {
+        outLog(QString("stop usb server %1").arg(usbSerial), false);
+        delayMs(200);
+    }
 
     on_getIPBtn_clicked();
     delayMs(200);
@@ -1272,18 +1289,16 @@ QString Dialog::findAdbProgram() const
 {
     QStringList potentialPaths;
     potentialPaths << Config::getInstance().getAdbPath()
+                   << QString::fromLocal8Bit(qgetenv("QTSCRCPY_ADB_PATH"))
 #ifdef Q_OS_WIN32
                    << findRunningAdbPath()
                    << QStandardPaths::findExecutable("adb.exe")
+                   << QCoreApplication::applicationDirPath() + "/adb.exe"
 #else
                    << QStandardPaths::findExecutable("adb")
+                   << QCoreApplication::applicationDirPath() + "/adb"
 #endif
-                   << QString::fromLocal8Bit(qgetenv("QTSCRCPY_ADB_PATH"))
-#ifdef Q_OS_WIN32
-                   << QCoreApplication::applicationDirPath() + "/adb.exe";
-#else
-                   << QCoreApplication::applicationDirPath() + "/adb";
-#endif
+                   ;
 
     for (const QString &path : potentialPaths) {
         QFileInfo fileInfo(path);

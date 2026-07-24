@@ -38,7 +38,10 @@ bool DeviceManage::connectDevice(qsc::DeviceParams params)
         return false;
     }
     if (m_devices.contains(params.serial)) {
-        return false;
+        if (m_devices.value(params.serial)) {
+            return false;
+        }
+        m_devices.remove(params.serial);
     }
     if (DM_MAX_DEVICES_NUM < m_devices.size()) {
         qInfo("over the maximum number of connections");
@@ -71,24 +74,25 @@ bool DeviceManage::connectDevice(qsc::DeviceParams params)
 
 bool DeviceManage::disconnectDevice(const QString &serial)
 {
-    bool ret = false;
-    if (!serial.isEmpty() && m_devices.contains(serial)) {
-        auto it = m_devices.find(serial);
-        if (it->data()) {
-            delete it->data();
-            ret = true;
-        }
+    if (serial.isEmpty() || !m_devices.contains(serial)) {
+        return false;
     }
-    return ret;
+
+    QPointer<IDevice> device = m_devices.take(serial);
+    if (device) {
+        device->disconnectDevice();
+        device->deleteLater();
+    }
+    return true;
 }
 
 void DeviceManage::disconnectAllDevice()
 {
-    QMapIterator<QString, QPointer<IDevice>> i(m_devices);
-    while (i.hasNext()) {
-        i.next();
-        if (i.value()) {
-            delete i.value();
+    const auto devices = m_devices;
+    m_devices.clear();
+    for (const auto &device : devices) {
+        if (device) {
+            delete device.data();
         }
     }
 }

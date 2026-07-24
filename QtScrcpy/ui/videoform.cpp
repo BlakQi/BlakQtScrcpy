@@ -1063,13 +1063,14 @@ void VideoForm::resizeEvent(QResizeEvent *event)
 
 void VideoForm::closeEvent(QCloseEvent *event)
 {
-    Q_UNUSED(event)
-    auto device = qsc::IDeviceManage::getInstance().getDevice(m_serial);
-    if (!device) {
-        return;
+    auto &deviceManage = qsc::IDeviceManage::getInstance();
+    auto device = deviceManage.getDevice(m_serial);
+    if (device) {
+        Config::getInstance().setRect(device->getSerial(), geometry());
     }
-    Config::getInstance().setRect(device->getSerial(), geometry());
-    device->disconnectDevice();
+    deviceManage.disconnectDevice(m_serial);
+    event->accept();
+    deleteLater();
 }
 
 void VideoForm::dragEnterEvent(QDragEnterEvent *event)

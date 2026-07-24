@@ -13,7 +13,7 @@ cmake -S . -B ci/build_temp/win-x64-release -G "Visual Studio 17 2022" -A x64 -D
 cmake --build ci/build_temp/win-x64-release --config Release --parallel
 ```
 
-The Windows executable is emitted to `output/x64/Release/调试专用版V1.1.exe`. The GitHub Actions workflow `.github/workflows/windows.yml` builds the Windows x64 package and publishes the `latest` release. Use `ci/win/build_for_win.bat` only when matching the existing CI environment variables.
+The Windows executable is emitted to `output/x64/Release/调试专用版V1.2.exe`. The GitHub Actions workflow `.github/workflows/windows.yml` builds the Windows x64 package and publishes the `latest` release. Use `ci/win/build_for_win.bat` only when matching the existing CI environment variables.
 
 ## Coding Style & Naming Conventions
 

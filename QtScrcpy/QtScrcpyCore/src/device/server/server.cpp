@@ -259,8 +259,37 @@ void Server::timerEvent(QTimerEvent *event)
 {
     if (event && m_acceptTimeoutTimer == event->timerId()) {
         stopAcceptTimeoutTimer();
-        emit serverStarted(false);
+        qWarning("reverse connection timeout, fallback to forward");
+
+        // Some devices accept `adb reverse` but never connect back to the
+        // desktop socket. Tear down that attempt and retry with `adb forward`.
+        m_forwardFallbackPending = true;
+        m_serverStartStep = SSS_NULL;
+        m_serverProcess.kill();
+        m_serverSocket.close();
+        disableTunnelReverse();
+        m_tunnelEnabled = false;
+
+        if (m_videoSocket) {
+            m_videoSocket->close();
+            m_videoSocket->deleteLater();
+            m_videoSocket = Q_NULLPTR;
+        }
+        if (m_controlSocket) {
+            m_controlSocket->close();
+            m_controlSocket->deleteLater();
+            m_controlSocket = Q_NULLPTR;
+        }
+
+        m_params.useReverse = false;
+        m_tunnelForward = false;
+        m_connectCount = 0;
+        restartForwardAfterServerStopped();
     } else if (event && m_connectTimeoutTimer == event->timerId()) {
+        static const QString deviceReadyLog = QStringLiteral("[server] INFO: Device:");
+        if (!m_serverProcess.getStdOut().contains(deviceReadyLog) && m_serverReadyWaitCount++ < 20) {
+            return;
+        }
         onConnectTimer();
     }
 }
@@ -279,6 +308,7 @@ QTcpSocket *Server::getControlSocket()
 
 void Server::stop()
 {
+    m_forwardFallbackPending = false;
     if (m_tunnelForward) {
         stopConnectTimeoutTimer();
     } else {
@@ -333,6 +363,23 @@ bool Server::startServerByStep()
     return stepSuccess;
 }
 
+void Server::restartForwardAfterServerStopped()
+{
+    if (!m_forwardFallbackPending) {
+        return;
+    }
+    if (m_serverProcess.isRuning()) {
+        QTimer::singleShot(100, this, &Server::restartForwardAfterServerStopped);
+        return;
+    }
+    QTimer::singleShot(500, this, [this]() {
+        if (m_forwardFallbackPending && !m_serverProcess.isRuning()) {
+            m_forwardFallbackPending = false;
+            start(m_params);
+        }
+    });
+}
+
 bool Server::readInfo(VideoSocket *videoSocket, QString &deviceName, QSize &size)
 {
     QElapsedTimer timer;
@@ -379,6 +426,7 @@ void Server::stopAcceptTimeoutTimer()
 void Server::startConnectTimeoutTimer()
 {
     stopConnectTimeoutTimer();
+    m_serverReadyWaitCount = 0;
     m_connectTimeoutTimer = startTimer(300);
 }
 
@@ -388,6 +436,7 @@ void Server::stopConnectTimeoutTimer()
         killTimer(m_connectTimeoutTimer);
         m_connectTimeoutTimer = 0;
     }
+    m_serverReadyWaitCount = 0;
     m_connectCount = 0;
 }
 

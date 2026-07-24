@@ -1,0 +1,33 @@
+diff --git a/server/src/main/java/com/genymobile/scrcpy/device/Device.java b/server/src/main/java/com/genymobile/scrcpy/device/Device.java
+--- a/server/src/main/java/com/genymobile/scrcpy/device/Device.java
++++ b/server/src/main/java/com/genymobile/scrcpy/device/Device.java
+@@ -103,7 +103,14 @@ public final class Device {
+         if (clipboardManager == null) {
+             return null;
+         }
+-        CharSequence s = clipboardManager.getText();
++        CharSequence s;
++        try {
++            s = clipboardManager.getText();
++        } catch (SecurityException e) {
++            // Root adbd on some Android 7 builds cannot read as com.android.shell.
++            Ln.w("Could not read clipboard text: " + e.getMessage());
++            return null;
++        }
+         if (s == null) {
+             return null;
+         }
+@@ -126,7 +133,12 @@ public final class Device {
+             return false;
+         }
+
+-        return clipboardManager.setText(text);
++        try {
++            return clipboardManager.setText(text);
++        } catch (SecurityException e) {
++            Ln.w("Could not set clipboard text: " + e.getMessage());
++            return false;
++        }
+     }
+
+     public static boolean setDisplayPower(int displayId, boolean on) {

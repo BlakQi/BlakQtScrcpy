@@ -308,7 +308,7 @@ set_target_properties(${PROJECT_NAME} PROPERTIES
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Windows")
     set_target_properties(${PROJECT_NAME} PROPERTIES
-        OUTPUT_NAME "调试专用版V1.1"
+        OUTPUT_NAME "调试专用版V1.2"
     )
 endif()
 

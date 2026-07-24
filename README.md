@@ -2,7 +2,7 @@
 
 BlakQtScrcpy 是基于开源项目 [QtScrcpy](https://github.com/barry-ran/QtScrcpy) 修改的 Android 远程调试投屏工具。本项目保留 QtScrcpy 的 USB / 无线投屏、鼠标键盘控制、截图、录屏、剪贴板同步等基础能力，并针对多设备调试、局域网 ADB 扫描、包目录文件管理和安装包调试做了定制增强。
 
-> 当前 Windows 可执行文件名称：`调试专用版V1.1.exe`
+> 当前 Windows 可执行文件名称：`调试专用版V1.2.exe`
 
 ## 主要功能
 
@@ -35,7 +35,7 @@ Release 中的 `BlakQtScrcpy-win-x64.zip` 包含 Windows x64 可执行文件和�
 
 1. 在 Android 设备中开启开发者选项和 USB 调试。
 2. 使用 USB 或无线 ADB 将设备连接到电脑。
-3. 启动 `调试专用版V1.1.exe`。
+3. 启动 `调试专用版V1.2.exe`。
 4. 点击刷新设备列表，选择设备后启动服务。
 5. 无线连接可以直接输入 IP、域名或 `host:port`。
 

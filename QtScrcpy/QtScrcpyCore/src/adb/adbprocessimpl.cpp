@@ -78,18 +78,16 @@ const QString &AdbProcessImpl::getAdbPath()
     if (s_adbPath.isEmpty()) {
         QStringList potentialPaths;
         potentialPaths << g_adbPath
+                       << QString::fromLocal8Bit(qgetenv("QTSCRCPY_ADB_PATH"))
 #ifdef Q_OS_WIN32
                        << findRunningAdbPath()
                        << QStandardPaths::findExecutable("adb.exe")
+                       << QCoreApplication::applicationDirPath() + "/adb.exe"
 #else
                        << QStandardPaths::findExecutable("adb")
+                       << QCoreApplication::applicationDirPath() + "/adb"
 #endif
-                       << QString::fromLocal8Bit(qgetenv("QTSCRCPY_ADB_PATH"))
-#ifdef Q_OS_WIN32
-                       << QCoreApplication::applicationDirPath() + "/adb.exe";
-#else
-                       << QCoreApplication::applicationDirPath() + "/adb";
-#endif
+                       ;
 
         for (const QString &path : potentialPaths) {
             QFileInfo fileInfo(path);

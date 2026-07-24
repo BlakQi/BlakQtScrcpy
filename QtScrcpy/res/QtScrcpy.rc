@@ -21,10 +21,10 @@ BEGIN
         BLOCK "080404b0"
         BEGIN
             VALUE "CompanyName", "RanKun"
-            VALUE "FileDescription", "调试专用版V1.1"
+            VALUE "FileDescription", "调试专用版V1.2"
             VALUE "FileVersion", VERSION_RC_STR
             VALUE "LegalCopyright", "Copyright (C) RanKun 2018-2038. All rights reserved."
-            VALUE "ProductName", "调试专用版V1.1"
+            VALUE "ProductName", "调试专用版V1.2"
             VALUE "ProductVersion", VERSION_RC_STR
         END
     END
