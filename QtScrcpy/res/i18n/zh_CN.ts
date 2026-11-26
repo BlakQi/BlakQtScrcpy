@@ -35,29 +35,330 @@
         <source>Clear History</source>
         <translation>清理历史</translation>
     </message>
+    <message>
+        <source>扫描中</source>
+        <translation>扫描中</translation>
+    </message>
+    <message>
+        <source>扫描</source>
+        <translation>扫描</translation>
+    </message>
+    <message>
+        <source>Scan ADB devices</source>
+        <translation>扫描 ADB 设备</translation>
+    </message>
+    <message>
+        <source>LAN segment:</source>
+        <translation>网段：</translation>
+    </message>
+    <message>
+        <source>Port:</source>
+        <translation>端口：</translation>
+    </message>
+    <message>
+        <source>开始扫描</source>
+        <translation>开始扫描</translation>
+    </message>
+    <message>
+        <source>关闭</source>
+        <translation>关闭</translation>
+    </message>
+    <message>
+        <source>Invalid LAN segment</source>
+        <translation>网段格式无效</translation>
+    </message>
+    <message>
+        <source>adb not found</source>
+        <translation>未找到 ADB</translation>
+    </message>
+    <message>
+        <source>Invalid adb port</source>
+        <translation>ADB 端口无效</translation>
+    </message>
+    <message>
+        <source>LAN segment is empty</source>
+        <translation>请输入网段</translation>
+    </message>
+    <message>
+        <source>Use CIDR format like 192.168.1.0/24</source>
+        <translation>请使用 CIDR 格式，例如 192.168.1.0/24</translation>
+    </message>
+    <message>
+        <source>Invalid CIDR segment</source>
+        <translation>CIDR 网段无效</translation>
+    </message>
+    <message>
+        <source>Too many hosts. Please use /22 or smaller range.</source>
+        <translation>地址过多，请使用 /22 或更小的范围。</translation>
+    </message>
+    <message>
+        <source>Invalid host range</source>
+        <translation>主机范围无效</translation>
+    </message>
+    <message>
+        <source>Too many hosts</source>
+        <translation>主机数量过多</translation>
+    </message>
+    <message>
+        <source>Use 192.168.1.0/24, 192.168.1.*, 192.168.1 or a single IP</source>
+        <translation>请输入 192.168.1.0/24、192.168.1.*、192.168.1 或单个 IP</translation>
+    </message>
+    <message>
+        <source>Ready</source>
+        <translation>就绪</translation>
+    </message>
+    <message>
+        <source>Finished: no adb devices found</source>
+        <translation>扫描完成，未找到 ADB 设备</translation>
+    </message>
+    <message>
+        <source>Found: %1</source>
+        <translation>已找到：%1</translation>
+    </message>
+    <message>
+        <source>Connecting adb: %1/%2, running: %3, found: %4</source>
+        <translation>连接 ADB：%1/%2，并发：%3，已找到：%4</translation>
+    </message>
+    <message>
+        <source>Finished: %1 device(s) found</source>
+        <translation>扫描完成，找到 %1 台设备</translation>
+    </message>
+    <message>
+        <source>Connecting adb: 0/%1, concurrent: %2</source>
+        <translation>连接 ADB：0/%1，并发：%2</translation>
+    </message>
+</context>
+<context>
+    <name>PackageFileDialog</name>
+    <message>
+        <source>Package Files</source>
+        <translation>应用文件管理</translation>
+    </message>
+    <message>
+        <source>Package:</source>
+        <translation>包名：</translation>
+    </message>
+    <message>
+        <source>刷新包名</source>
+        <translation>刷新包名</translation>
+    </message>
+    <message>
+        <source>Path:</source>
+        <translation>路径：</translation>
+    </message>
+    <message>
+        <source>获取文件</source>
+        <translation>获取文件</translation>
+    </message>
+    <message>
+        <source>上级</source>
+        <translation>上级</translation>
+    </message>
+    <message>
+        <source>下载选中</source>
+        <translation>下载选中</translation>
+    </message>
+    <message>
+        <source>上传文件</source>
+        <translation>上传文件</translation>
+    </message>
+    <message>
+        <source>上传文件夹</source>
+        <translation>上传文件夹</translation>
+    </message>
+    <message>
+        <source>删除选中</source>
+        <translation>删除选中</translation>
+    </message>
+    <message>
+        <source>上传选中</source>
+        <translation>上传选中</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>名称</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation>类型</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>大小</translation>
+    </message>
+    <message>
+        <source>Ready</source>
+        <translation>就绪</translation>
+    </message>
+    <message>
+        <source>Loading packages...</source>
+        <translation>正在读取包名...</translation>
+    </message>
+    <message>
+        <source>dir</source>
+        <translation>目录</translation>
+    </message>
+    <message>
+        <source>file</source>
+        <translation>文件</translation>
+    </message>
+    <message>
+        <source>Loading files...</source>
+        <translation>正在读取文件...</translation>
+    </message>
+    <message>
+        <source>Loading files with app permission...</source>
+        <translation>正在使用应用权限读取文件...</translation>
+    </message>
+    <message>
+        <source>Loading files with root permission...</source>
+        <translation>正在使用 root 权限读取文件...</translation>
+    </message>
+    <message>
+        <source>Loading packages with root permission...</source>
+        <translation>正在使用 root 权限读取包名...</translation>
+    </message>
+    <message>
+        <source>Preparing download with root permission...</source>
+        <translation>正在使用 root 权限准备下载...</translation>
+    </message>
+    <message>
+        <source>Loading children...</source>
+        <translation>正在读取子目录...</translation>
+    </message>
+    <message>
+        <source>select path</source>
+        <translation>选择路径</translation>
+    </message>
+    <message>
+        <source>Cannot create local download directory: %1</source>
+        <translation>无法创建本地下载目录：%1</translation>
+    </message>
+    <message>
+        <source>Downloading...</source>
+        <translation>正在下载...</translation>
+    </message>
+    <message>
+        <source>下载</source>
+        <translation>下载</translation>
+    </message>
+    <message>
+        <source>删除</source>
+        <translation>删除</translation>
+    </message>
+    <message>
+        <source>select file</source>
+        <translation>选择文件</translation>
+    </message>
+    <message>
+        <source>Uploading...</source>
+        <translation>正在上传...</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>删除</translation>
+    </message>
+    <message>
+        <source>No permission to delete this path.</source>
+        <translation>无权限删除此路径。</translation>
+    </message>
+    <message>
+        <source>Delete selected remote file or folder?</source>
+        <translation>确定删除选中的设备文件或文件夹？</translation>
+    </message>
+    <message>
+        <source>Deleted %1 item(s)</source>
+        <translation>已删除 %1 项</translation>
+    </message>
+    <message>
+        <source>Deleted %1/%2 item(s), failed %3</source>
+        <translation>已删除 %1/%2 项，失败 %3 项</translation>
+    </message>
+    <message>
+        <source>Some paths failed to delete:
+%1</source>
+        <translation>以下路径删除失败：
+%1</translation>
+    </message>
+    <message>
+        <source>Deleting %1/%2...</source>
+        <translation>正在删除 %1/%2...</translation>
+    </message>
+    <message>
+        <source>Please input package name</source>
+        <translation>请输入包名</translation>
+    </message>
+    <message>
+        <source>Busy</source>
+        <translation>正在处理</translation>
+    </message>
+    <message>
+        <source>adb not found</source>
+        <translation>未找到 ADB</translation>
+    </message>
+    <message>
+        <source>No device selected</source>
+        <translation>未选择设备</translation>
+    </message>
+    <message>
+        <source>adb start failed</source>
+        <translation>ADB 启动失败</translation>
+    </message>
+    <message>
+        <source>Cleaning download temp files...</source>
+        <translation>正在清理下载临时文件...</translation>
+    </message>
+    <message>
+        <source>Downloaded, but failed to clean device temp files: %1</source>
+        <translation>下载完成，但设备临时文件清理失败：%1</translation>
+    </message>
+    <message>
+        <source>Download failed: %1</source>
+        <translation>下载失败：%1</translation>
+    </message>
+    <message>
+        <source>Failed. Check package name, debuggable flag and path.</source>
+        <translation>操作失败，请检查包名、应用调试权限和路径。</translation>
+    </message>
+    <message>
+        <source>Permission denied. Root permission is unavailable or was not granted: %1</source>
+        <translation>无访问权限，root 不可用或未获授权：%1</translation>
+    </message>
+    <message>
+        <source>Permission denied. The app is not debuggable and root fallback failed: %1</source>
+        <translation>无访问权限，应用不可调试且 root 访问失败：%1</translation>
+    </message>
+    <message>
+        <source>Packages loaded</source>
+        <translation>包名已读取</translation>
+    </message>
+    <message>
+        <source>Loaded</source>
+        <translation>已读取</translation>
+    </message>
+    <message>
+        <source>Downloading prepared files...</source>
+        <translation>正在下载临时副本...</translation>
+    </message>
+    <message>
+        <source>Downloaded</source>
+        <translation>下载完成</translation>
+    </message>
+    <message>
+        <source>Applying upload...</source>
+        <translation>正在写入上传文件...</translation>
+    </message>
+    <message>
+        <source>Cleaning upload...</source>
+        <translation>正在清理上传临时文件...</translation>
+    </message>
+    <message>
+        <source>Uploaded</source>
+        <translation>上传完成</translation>
+    </message>
 </context>
 <context>
     <name>QObject</name>
-    <message>
-        <source></source>
-        <translation></translation>
-    </message>
-    <message>
-        <source></source>
-        <translation></translation>
-    </message>
-    <message>
-        <source></source>
-        <translation></translation>
-    </message>
-    <message>
-        <source></source>
-        <translation></translation>
-    </message>
-    <message>
-        <source></source>
-        <translation></translation>
-    </message>
     <message>
         <source></source>
         <translation></translation>
@@ -125,12 +426,36 @@
         <source>group control</source>
         <translation>群控</translation>
     </message>
+    <message>
+        <source>copy clipboard text</source>
+        <translation>复制设备剪贴板</translation>
+    </message>
+    <message>
+        <source>install app</source>
+        <translation>安装应用</translation>
+    </message>
+    <message>
+        <source>package files</source>
+        <translation>应用文件管理</translation>
+    </message>
+    <message>
+        <source>select install package</source>
+        <translation>选择安装包</translation>
+    </message>
 </context>
 <context>
     <name>VideoForm</name>
     <message>
         <source>file does not exist</source>
         <translation>文件不存在</translation>
+    </message>
+    <message>
+        <source>侧栏锁定</source>
+        <translation>侧栏锁定</translation>
+    </message>
+    <message>
+        <source>侧栏可拖</source>
+        <translation>侧栏可拖</translation>
     </message>
 </context>
 <context>
@@ -316,6 +641,18 @@
     <message>
         <source>record save path:</source>
         <translation>录像保存路径</translation>
+    </message>
+    <message>
+        <source>Language:</source>
+        <translation>语言：</translation>
+    </message>
+    <message>
+        <source>一键断开</source>
+        <translation>一键断开</translation>
+    </message>
+    <message>
+        <source>扫描</source>
+        <translation>扫描</translation>
     </message>
 </context>
 </TS>

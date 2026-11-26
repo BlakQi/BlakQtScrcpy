@@ -112,6 +112,7 @@ private:
     void disconnectNextQueuedDevice();
 
 protected:
+    void changeEvent(QEvent *event) override;
     bool eventFilter(QObject *watched, QEvent *event) override;
     void closeEvent(QCloseEvent *event);
 
@@ -126,6 +127,8 @@ private:
     QTimer m_autoUpdatetimer;
     QList<QPushButton*> m_scanLanAdbBtns;
     QDialog *m_lanScanDialog = nullptr;
+    QLabel *m_lanScanSegmentLabel = nullptr;
+    QLabel *m_lanScanPortLabel = nullptr;
     QLineEdit *m_lanScanSegmentEdt = nullptr;
     QLineEdit *m_lanScanPortEdt = nullptr;
     QLabel *m_lanScanStatusLabel = nullptr;

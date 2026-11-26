@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Debug Edition V1.2 User Guide</title><style>
+body { margin: 0; color: #24282e; background: #f4f5f6; font: 16px/1.75 'Segoe UI', 'Microsoft YaHei', sans-serif; }
+main { max-width: 1050px; margin: auto; padding: 32px; background: white; }
+h1 { font-size: 28px; line-height: 1.4; } h2 { font-size: 22px; margin-top: 36px; border-top: 1px solid #ddd; padding-top: 22px; }
+a { color: #17669c; } img { display: block; max-width: 100%; height: auto; margin: 20px auto; }
+code { background: #eef0f2; padding: 2px 4px; overflow-wrap: anywhere; } table { border-collapse: collapse; width: 100%; }
+td, th { padding: 10px; text-align: left; border: 1px solid #ddd; } th { background: #eef0f2; }
+@media (max-width: 640px) { main { padding: 16px; } body { font-size: 15px; } h1 { font-size: 24px; } table { font-size: 14px; } }
+@media print { body, main { background: white; } main { padding: 0; } h2, img, tr { break-inside: avoid; } a { color: inherit; } }
+</style></head><body><main><h1>Debug Edition V1.2 User Guide</h1>
+<p><a href="USER_GUIDE_zh.html">简体中文</a> | <a href="../README.md">Project Overview</a></p>
+<p>This application is a modified version of <a href="https://github.com/barry-ran/QtScrcpy">QtScrcpy</a>, with Android mirroring, remote control, LAN ADB scanning, and app installation. Device names, addresses, and package filenames in this guide are examples.</p>
+<h2>1. Start and Select a Language</h2>
+<p>Extract the complete release package and run <code>调试专用版V1.2.exe</code>. Keep the accompanying DLLs, <code>adb.exe</code>, <code>scrcpy-server</code>, and configuration folder alongside the application.</p>
+<p>Use <strong>Language</strong> next to <strong>Use Simple Mode</strong> at the top left to select <strong>简体中文</strong> or <strong>English</strong>. The interface updates immediately and remembers your choice. Simple Mode hides the detailed settings on the right. Turn it off when entering a wireless address or scanning a network.</p>
+<p><img alt="Main window: language selector, USB connection, device list, and wireless controls" src="image/guide/connect-en_US.png" /></p>
+<p>Red outlines mark the main controls. <code>Demo - 192.168.50.20:5555</code> is a sample entry, not confirmation that your device is connected.</p>
+<h2>2. Connect over USB</h2>
+<ol>
+<li>Enable <strong>Developer options</strong> and <strong>USB debugging</strong> on Android. Connect the device with a USB data cable.</li>
+<li>Unlock Android and accept <strong>Allow USB debugging?</strong> for this computer. Install the manufacturer's ADB driver if Windows does not recognize the device.</li>
+<li>Click <strong>refresh devices</strong> in the USB section and confirm that your device appears.</li>
+<li>Double-click the target in the device list to open its remote screen. Alternatively, select its <strong>device serial</strong> and click <strong>start server</strong>.</li>
+</ol>
+<p><strong>USB Connect</strong> attempts to start mirroring the first USB device. With multiple devices, double-click the required entry to choose a specific target.</p>
+<h2>3. Connect by IP or Hostname</h2>
+<p>The device must already expose an ADB TCP port, and that address must be reachable from your computer. Joining the same Wi-Fi network does not enable ADB automatically.</p>
+<ol>
+<li>Turn off Simple Mode and locate <strong>Wireless</strong> at the bottom right.</li>
+<li>Enter an address such as <code>192.168.50.20</code>, then the device's actual ADB port, commonly <code>5555</code>.</li>
+<li>Click <strong>wireless connect</strong>, then <strong>refresh devices</strong>.</li>
+<li>Double-click <code>192.168.50.20:5555</code> in the list to start mirroring.</li>
+</ol>
+<p>You can also enter <code>192.168.50.20:5555</code> directly in the address box. <code>baidu.com:5555</code> illustrates hostname syntax only: replace it with your own reachable ADB host. <code>baidu.com</code> is not an ADB service.</p>
+<p>To enable TCP ADB on a USB-connected, authorized device, use <strong>get device IP</strong>, <strong>start adbd</strong>, and <strong>wireless connect</strong>, or use <strong>WIFI Connect</strong> for the USB-to-wireless workflow. Switching <code>adbd</code> to TCP mode can briefly interrupt its USB debugging session. If the device already accepts IP connections, use <strong>wireless connect</strong> directly.</p>
+<h2>4. Scan a LAN Segment</h2>
+<p><img alt="Scan dialog: network segment, port, progress, and results" src="image/guide/scan-en_US.png" /></p>
+<ol>
+<li>Click <strong>Scan</strong> in the Wireless section.</li>
+<li>Enter a segment such as <code>192.168.50.*</code> and the ADB port.</li>
+<li>Click <strong>Start Scan</strong>. Progress updates while discovered devices appear in the results. The dialog remains open after completion.</li>
+<li>Return to the main window, refresh devices, and double-click your target.</li>
+</ol>
+<p>Accepted inputs include <code>192.168.50.*</code>, <code>192.168.50.0/24</code>, <code>192.168.50</code>, and a single IP. The wildcard example attempts <code>.2</code> through <code>.254</code> concurrently. Scanning checks the supplied port; it does not enable ADB on devices or perform Android wireless-debugging pairing.</p>
+<p><strong>wireless disconnect</strong> targets the address currently entered. <strong>Disconnect All</strong> disconnects wireless devices in the current list.</p>
+<h2>5. Install an APK from the Sidebar</h2>
+<p>Connect to the target and wait for its remote screen to appear. The right-hand toolbar contains <strong>install app</strong>, represented by a downward arrow immediately above the folder icon. Hover over the icon to check its tooltip.</p>
+<p><img alt="Install app button and package selection example" src="image/guide/install-en_US.png" /></p>
+<p>The file picker is an illustration; the native Windows picker may look different and follow your operating system's language. <code>example.apk111</code> is only an example filename.</p>
+<ol>
+<li>Click <strong>install app</strong> in the target device's remote window.</li>
+<li>Select the installation file on your PC and click <strong>Open</strong> in the file picker.</li>
+<li>Wait for the result in the main window's log. If ADB reports <code>Success</code>, confirm the app on Android.</li>
+</ol>
+<p>Files may use <code>.apk</code>, <code>.apk111</code>, or another extension. The application copies non-<code>.apk</code> files to a temporary <code>.apk</code> file on the PC before installation, keeping the original filename unchanged. The content must still be a valid standalone APK. Renaming a ZIP, XAPK, APKS, or ordinary file does not convert it into one.</p>
+<h2>6. Install by Dragging a File</h2>
+<ol>
+<li>Select the package in Windows File Explorer.</li>
+<li>Drag it <strong>inside the target device's remote screen</strong>, then release the mouse.</li>
+<li>Wait for the installation result in the log. The receiving remote window determines which device gets the request.</li>
+</ol>
+<p><img alt="Drag-and-drop installation diagram" src="image/guide/drop-en_US.png" /></p>
+<p>This is a workflow diagram showing the drop area. Dropping a folder pushes files to the device; it does not install every APK inside that folder.</p>
+<h2>7. Troubleshooting</h2>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>What to Check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Empty device list</td>
+<td>Check the USB cable, authorization, and driver. For wireless devices, check the address and ADB port, connect, then refresh.</td>
+</tr>
+<tr>
+<td><code>unauthorized</code></td>
+<td>Unlock Android, accept USB debugging authorization, and refresh.</td>
+</tr>
+<tr>
+<td><code>offline</code></td>
+<td>Confirm the device is online, disconnect that wireless address, then reconnect it.</td>
+</tr>
+<tr>
+<td>Hostname cannot resolve</td>
+<td>Check spelling, DNS, and whether the hostname resolves to a reachable device address.</td>
+</tr>
+<tr>
+<td>Scan finds nothing</td>
+<td>Check the segment, port, routing, and whether TCP ADB is enabled.</td>
+</tr>
+<tr>
+<td>Installation fails</td>
+<td>Read the full <code>INSTALL_FAILED_...</code> error; check signatures, versions, Android compatibility, free space, and package integrity.</td>
+</tr>
+<tr>
+<td>Dragging is blocked</td>
+<td>Run File Explorer and the application at the same privilege level, or select the file through <strong>install app</strong>.</td>
+</tr>
+</tbody>
+</table>
+<p>Keep the complete installation error when investigating a failure. Updating an existing application usually requires matching signatures. Avoid uninstalling an application that contains important data without backing it up.</p></main></body></html>

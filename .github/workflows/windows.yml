@@ -20,7 +20,7 @@ jobs:
       BUILD_TYPE: Release
       BUILD_DIR: ci/build_temp/actions-win-x64
       PACKAGE_NAME: BlakQtScrcpy-win-x64
-      EXE_NAME: 调试专用版V1.1.exe
+      EXE_NAME: 调试专用版V1.2.exe
 
     steps:
       - name: Checkout
@@ -70,6 +70,12 @@ jobs:
           Copy-Item -Path (Join-Path $outDir '*') -Destination $packageDir -Recurse -Force
           Copy-Item -Path (Join-Path $env:GITHUB_WORKSPACE 'keymap') -Destination (Join-Path $packageDir 'keymap') -Recurse -Force
           Copy-Item -Path (Join-Path $env:GITHUB_WORKSPACE 'config') -Destination (Join-Path $packageDir 'config') -Recurse -Force
+          $docsDir = Join-Path $packageDir 'docs'
+          $guideImages = Join-Path $docsDir 'image/guide'
+          New-Item -ItemType Directory -Force -Path $guideImages | Out-Null
+          Copy-Item -Path (Join-Path $env:GITHUB_WORKSPACE 'docs/USER_GUIDE_*') -Destination $docsDir -Force
+          Copy-Item -Path (Join-Path $env:GITHUB_WORKSPACE 'docs/image/guide/*.png') -Destination $guideImages -Force
+          Copy-Item -LiteralPath (Join-Path $env:GITHUB_WORKSPACE 'README.md'), (Join-Path $env:GITHUB_WORKSPACE 'README_zh.md') -Destination $packageDir -Force
 
           if (!(Test-Path $exePath)) {
             throw "Built exe not found: $exePath"
@@ -116,7 +122,8 @@ jobs:
           body: |
             自动构建的 Windows x64 最新版本。
 
-            exe: 调试专用版V1.1.exe
+            exe: 调试专用版V1.2.exe
+            Includes Chinese and English illustrated user guides in docs/.
           files: ${{ steps.package.outputs.zip-path }}
           make_latest: true
           overwrite_files: true

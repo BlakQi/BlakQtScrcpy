@@ -293,6 +293,14 @@ void VideoForm::setToolFormDraggable(bool enabled)
     updateSidebarSystemMenu();
 }
 
+void VideoForm::changeEvent(QEvent *event)
+{
+    QWidget::changeEvent(event);
+    if (event->type() == QEvent::LanguageChange) {
+        updateSidebarSystemMenu();
+    }
+}
+
 void VideoForm::updateSidebarSystemMenu()
 {
 #if defined(Q_OS_WIN32)
@@ -304,12 +312,12 @@ void VideoForm::updateSidebarSystemMenu()
 
     if (!m_sidebarSystemMenuReady) {
         AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
-        std::wstring initialText = QString::fromUtf8("侧栏锁定").toStdWString();
+        std::wstring initialText = tr("侧栏锁定").toStdWString();
         AppendMenuW(menu, MF_STRING, kSidebarDraggableCommand, initialText.c_str());
         m_sidebarSystemMenuReady = true;
     }
 
-    std::wstring text = (m_toolFormDraggable ? QString::fromUtf8("侧栏可拖") : QString::fromUtf8("侧栏锁定")).toStdWString();
+    std::wstring text = (m_toolFormDraggable ? tr("侧栏可拖") : tr("侧栏锁定")).toStdWString();
     ModifyMenuW(menu,
                 kSidebarDraggableCommand,
                 MF_BYCOMMAND | MF_STRING,

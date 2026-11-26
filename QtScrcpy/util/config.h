@@ -35,6 +35,7 @@ public:
 
     // config
     QString getLanguage();
+    void setLanguage(const QString &language);
     QString getTitle();
     int getMaxFps();
     int getDesktopOpenGL();
@@ -72,6 +73,9 @@ public:
     void savePortHistory(const QString &port);
     QStringList getPortHistory(); 
     void clearPortHistory();
+
+signals:
+    void languageChanged();
 
 private:
     explicit Config(QObject *parent = nullptr);

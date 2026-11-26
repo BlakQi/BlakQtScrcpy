@@ -3,6 +3,7 @@
 #include <QComboBox>
 #include <QCoreApplication>
 #include <QDir>
+#include <QEvent>
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QGridLayout>
@@ -18,6 +19,7 @@
 #include <QTimer>
 #include <QTreeWidget>
 #include <QTreeWidgetItem>
+#include <QTreeWidgetItemIterator>
 #include <QVBoxLayout>
 
 #include "config.h"
@@ -93,7 +95,8 @@ void PackageFileDialog::initUI()
     topLayout->setColumnStretch(1, 1);
     topLayout->setColumnStretch(2, 0);
 
-    topLayout->addWidget(new QLabel(tr("Package:"), this), 0, 0);
+    m_packageLabel = new QLabel(tr("Package:"), this);
+    topLayout->addWidget(m_packageLabel, 0, 0);
     m_packageBox = new QComboBox(this);
     m_packageBox->setEditable(true);
     m_packageBox->lineEdit()->setPlaceholderText("com.example.app");
@@ -103,7 +106,8 @@ void PackageFileDialog::initUI()
     m_loadPackagesBtn = new QPushButton(tr("刷新包名"), this);
     topLayout->addWidget(m_loadPackagesBtn, 0, 2);
 
-    topLayout->addWidget(new QLabel(tr("Path:"), this), 1, 0);
+    m_pathLabel = new QLabel(tr("Path:"), this);
+    topLayout->addWidget(m_pathLabel, 1, 0);
     m_pathEdit = new QLineEdit(this);
     m_pathEdit->setText(QString("%1/%2").arg(kAndroidDataPath).arg(kDefaultPackageName));
     m_pathEdit->setPlaceholderText(kAndroidDataPath);
@@ -111,7 +115,7 @@ void PackageFileDialog::initUI()
 
     mainLayout->addLayout(topLayout);
 
-    auto buttonLayout = new QHBoxLayout();
+    auto buttonLayout = new QGridLayout();
     m_refreshBtn = new QPushButton(tr("获取文件"), this);
     m_parentBtn = new QPushButton(tr("上级"), this);
     m_downloadBtn = new QPushButton(tr("下载选中"), this);
@@ -119,14 +123,13 @@ void PackageFileDialog::initUI()
     m_uploadFolderBtn = new QPushButton(tr("上传文件夹"), this);
     m_deleteBtn = new QPushButton(tr("删除选中"), this);
     m_uploadSelectedBtn = new QPushButton(tr("上传选中"), this);
-    buttonLayout->addWidget(m_refreshBtn);
-    buttonLayout->addWidget(m_parentBtn);
-    buttonLayout->addWidget(m_downloadBtn);
-    buttonLayout->addWidget(m_deleteBtn);
-    buttonLayout->addWidget(m_uploadSelectedBtn);
-    buttonLayout->addStretch();
-    buttonLayout->addWidget(m_uploadFileBtn);
-    buttonLayout->addWidget(m_uploadFolderBtn);
+    buttonLayout->addWidget(m_refreshBtn, 0, 0);
+    buttonLayout->addWidget(m_parentBtn, 0, 1);
+    buttonLayout->addWidget(m_downloadBtn, 0, 2);
+    buttonLayout->addWidget(m_deleteBtn, 0, 3);
+    buttonLayout->addWidget(m_uploadSelectedBtn, 1, 0);
+    buttonLayout->addWidget(m_uploadFileBtn, 1, 1);
+    buttonLayout->addWidget(m_uploadFolderBtn, 1, 2);
     mainLayout->addLayout(buttonLayout);
 
     m_fileTree = new QTreeWidget(this);
@@ -144,6 +147,7 @@ void PackageFileDialog::initUI()
     mainLayout->addWidget(m_fileTree, 1);
 
     m_statusLabel = new QLabel(tr("Ready"), this);
+    m_statusLabel->setWordWrap(true);
     mainLayout->addWidget(m_statusLabel);
 
     connect(m_loadPackagesBtn, &QPushButton::clicked, this, &PackageFileDialog::loadPackages);
@@ -180,13 +184,38 @@ void PackageFileDialog::loadPackages()
            tr("Loading packages..."));
 }
 
-void PackageFileDialog::refreshFiles()
+void PackageFileDialog::changeEvent(QEvent *event)
 {
-    if (packageName().isEmpty()) {
-        QMessageBox::warning(this, tr("Package Files"), tr("Please input package name"));
+    QDialog::changeEvent(event);
+    if (event->type() != QEvent::LanguageChange || !m_fileTree) {
         return;
     }
+    setWindowTitle(tr("Package Files"));
+    m_packageLabel->setText(tr("Package:"));
+    m_pathLabel->setText(tr("Path:"));
+    m_loadPackagesBtn->setText(tr("刷新包名"));
+    m_refreshBtn->setText(tr("获取文件"));
+    m_parentBtn->setText(tr("上级"));
+    m_downloadBtn->setText(tr("下载选中"));
+    m_deleteBtn->setText(tr("删除选中"));
+    m_uploadSelectedBtn->setText(tr("上传选中"));
+    m_uploadFileBtn->setText(tr("上传文件"));
+    m_uploadFolderBtn->setText(tr("上传文件夹"));
+    m_fileTree->setHeaderLabels(QStringList() << tr("Name") << tr("Type") << tr("Size"));
+    QTreeWidgetItemIterator it(m_fileTree);
+    while (*it) {
+        QTreeWidgetItem *item = *it;
+        const QString type = item->data(0, Qt::UserRole + 1).toString();
+        if (!type.isEmpty()) {
+            item->setText(1, type == "d" ? tr("dir") : tr("file"));
+        }
+        ++it;
+    }
+    layout()->invalidate();
+}
 
+void PackageFileDialog::refreshFiles()
+{
     QString path = packagePath();
     m_pathEdit->setText(path);
     m_fileTree->clear();
@@ -196,7 +225,7 @@ void PackageFileDialog::refreshFiles()
 void PackageFileDialog::requestFileList(const QString &path, Operation operation, const QString &status)
 {
     m_pendingListParentPath = normalizePackagePath(path);
-    runAdb(QStringList() << "shell" << "ls" << "-la" << m_pendingListParentPath, operation, status);
+    runAdb(QStringList() << "shell" << "ls" << "-la" << directoryListPath(m_pendingListParentPath), operation, status);
 }
 
 bool PackageFileDialog::retryFileListWithRunAs(Operation operation, const QString &message)
@@ -214,7 +243,7 @@ bool PackageFileDialog::retryFileListWithRunAs(Operation operation, const QStrin
     }
 
     Operation retryOperation = operation == OpList ? OpListRunAs : OpListChildrenRunAs;
-    runAdb(QStringList() << "shell" << "run-as" << pkg << "ls" << "-la" << m_pendingListParentPath,
+    runAdb(QStringList() << "shell" << "run-as" << pkg << "ls" << "-la" << directoryListPath(m_pendingListParentPath),
            retryOperation,
            tr("Loading files with app permission..."));
     return true;
@@ -235,8 +264,8 @@ bool PackageFileDialog::retryFileListWithRoot(Operation operation, const QString
     Operation retryOperation = (operation == OpList || operation == OpListRunAs)
             ? OpListRoot
             : OpListChildrenRoot;
-    QString command = QString("ls -la %1").arg(shellQuote(m_pendingListParentPath));
-    runAdb(QStringList() << "shell" << "su" << "0" << "sh" << "-c" << command,
+    QString command = QString("ls -la %1").arg(shellQuote(directoryListPath(m_pendingListParentPath)));
+    runAdb(QStringList() << "shell" << rootShellCommand(command),
            retryOperation,
            tr("Loading files with root permission..."));
     return true;
@@ -252,10 +281,48 @@ bool PackageFileDialog::retryLoadPackagesWithRoot(Operation operation, const QSt
     }
 
     QString command = QString("ls -1 %1").arg(shellQuote(kAndroidDataPath));
-    runAdb(QStringList() << "shell" << "su" << "0" << "sh" << "-c" << command,
+    runAdb(QStringList() << "shell" << rootShellCommand(command),
            OpLoadPackagesRoot,
            tr("Loading packages with root permission..."));
     return true;
+}
+
+bool PackageFileDialog::prepareDownloadWithRoot()
+{
+    QStringList remoteSources = m_pendingRemotePath.split("|", Qt::SkipEmptyParts);
+    if (remoteSources.isEmpty()) {
+        return false;
+    }
+
+    m_pendingTempPath = tempPath("download");
+    m_pendingPreparedNames.clear();
+    m_pendingDownloadError.clear();
+    QStringList commands;
+    commands << QString("rm -rf %1").arg(shellQuote(m_pendingTempPath));
+    commands << QString("mkdir -p %1").arg(shellQuote(m_pendingTempPath));
+    for (const QString &source : remoteSources) {
+        QString outputName = QFileInfo(source).fileName();
+        if (outputName.endsWith(".db", Qt::CaseInsensitive)) {
+            outputName += "1";
+        }
+        m_pendingPreparedNames << outputName;
+        QString destination = m_pendingTempPath + "/" + outputName;
+        commands << QString("cp -R %1 %2").arg(shellQuote(source), shellQuote(destination));
+    }
+    commands << QString("chmod -R 0777 %1").arg(shellQuote(m_pendingTempPath));
+
+    runAdb(QStringList() << "shell" << rootShellCommand(commands.join(" && ")),
+           OpDownloadPrepare,
+           tr("Preparing download with root permission..."));
+    return true;
+}
+
+bool PackageFileDialog::retryDownloadWithRoot(Operation operation, const QString &message)
+{
+    if (operation != OpDownloadPull || !message.contains("Permission denied", Qt::CaseInsensitive)) {
+        return false;
+    }
+    return prepareDownloadWithRoot();
 }
 
 void PackageFileDialog::loadChildren(QTreeWidgetItem *item)
@@ -312,6 +379,22 @@ void PackageFileDialog::downloadSelected()
     m_pendingLocalPath = localDir;
     m_pendingRemotePath = remoteSources.join("|");
     m_pendingName = localName;
+    m_pendingTempPath.clear();
+    m_pendingPreparedNames.clear();
+    m_pendingDownloadError.clear();
+
+    QDir localDirectory;
+    if (!localDirectory.mkpath(m_pendingLocalPath)) {
+        m_statusLabel->setText(tr("Cannot create local download directory: %1").arg(m_pendingLocalPath));
+        return;
+    }
+
+    for (const QString &source : remoteSources) {
+        if (source.endsWith(".db", Qt::CaseInsensitive)) {
+            prepareDownloadWithRoot();
+            return;
+        }
+    }
 
     QStringList args;
     args << "pull";
@@ -556,6 +639,27 @@ void PackageFileDialog::onAdbFinished(int exitCode, QProcess::ExitStatus exitSta
         if (retryFileListWithRoot(operation, message)) {
             return;
         }
+        if (retryDownloadWithRoot(operation, message)) {
+            return;
+        }
+        if (operation == OpDownloadPullTemp && !m_pendingTempPath.isEmpty()) {
+            m_pendingDownloadError = message;
+            QString command = QString("rm -rf %1").arg(shellQuote(m_pendingTempPath));
+            runAdb(QStringList() << "shell" << rootShellCommand(command),
+                   OpDownloadCleanup,
+                   tr("Cleaning download temp files..."));
+            return;
+        }
+        if (operation == OpDownloadCleanup) {
+            m_pendingTempPath.clear();
+            if (m_pendingDownloadError.isEmpty()) {
+                m_statusLabel->setText(tr("Downloaded, but failed to clean device temp files: %1").arg(message));
+            } else {
+                m_statusLabel->setText(tr("Download failed: %1").arg(m_pendingDownloadError));
+                m_pendingDownloadError.clear();
+            }
+            return;
+        }
         if (message.isEmpty()) {
             message = tr("Failed. Check package name, debuggable flag and path.");
         } else if (operation == OpListRoot || operation == OpListChildrenRoot || operation == OpLoadPackagesRoot) {
@@ -598,9 +702,42 @@ void PackageFileDialog::onAdbFinished(int exitCode, QProcess::ExitStatus exitSta
         m_statusLabel->setText(tr("Loaded"));
         break;
     }
+    case OpDownloadPrepare:
+    {
+        QStringList args;
+        args << "pull";
+        for (const QString &name : m_pendingPreparedNames) {
+            args << m_pendingTempPath + "/" + name;
+        }
+        if (m_pendingPreparedNames.size() == 1) {
+            args << QDir(m_pendingLocalPath).filePath(m_pendingPreparedNames.first());
+        } else {
+            args << QDir::toNativeSeparators(m_pendingLocalPath);
+        }
+        runAdb(args, OpDownloadPullTemp, tr("Downloading prepared files..."));
+        break;
+    }
     case OpDownloadPull:
         setBusy(false);
         m_statusLabel->setText(tr("Downloaded"));
+        break;
+    case OpDownloadPullTemp:
+        m_pendingDownloadError.clear();
+        runAdb(QStringList() << "shell"
+                             << rootShellCommand(QString("rm -rf %1").arg(shellQuote(m_pendingTempPath))),
+               OpDownloadCleanup,
+               tr("Cleaning download temp files..."));
+        break;
+    case OpDownloadCleanup:
+        m_pendingTempPath.clear();
+        m_pendingPreparedNames.clear();
+        setBusy(false);
+        if (m_pendingDownloadError.isEmpty()) {
+            m_statusLabel->setText(tr("Downloaded"));
+        } else {
+            m_statusLabel->setText(tr("Download failed: %1").arg(m_pendingDownloadError));
+            m_pendingDownloadError.clear();
+        }
         break;
     case OpUploadPush:
         if (m_pendingUploadFolder) {
@@ -874,6 +1011,15 @@ QString PackageFileDialog::normalizePackagePath(const QString &path) const
     return absolute ? "/" + result : result;
 }
 
+QString PackageFileDialog::directoryListPath(const QString &path) const
+{
+    QString normalized = normalizePackagePath(path);
+    if (normalized.endsWith("/")) {
+        return normalized + ".";
+    }
+    return normalized + "/.";
+}
+
 QString PackageFileDialog::joinPackagePath(const QString &base, const QString &name) const
 {
     QString normalizedBase = normalizePackagePath(base);
@@ -895,6 +1041,11 @@ QString PackageFileDialog::shellQuote(const QString &text) const
     QString quoted = text;
     quoted.replace("'", "'\\''");
     return "'" + quoted + "'";
+}
+
+QString PackageFileDialog::rootShellCommand(const QString &command) const
+{
+    return QString("su 0 sh -c %1").arg(shellQuote(command));
 }
 
 QString PackageFileDialog::selectedName() const

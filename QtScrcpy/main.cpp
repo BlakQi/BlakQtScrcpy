@@ -117,6 +117,7 @@ int main(int argc, char *argv[])
     }
 
     installTranslator();
+    QObject::connect(&Config::getInstance(), &Config::languageChanged, &a, &installTranslator);
 #if defined(Q_OS_WIN32) || defined(Q_OS_OSX)
     MouseTap::getInstance()->initMouseEventTap();
 #endif
@@ -173,6 +174,8 @@ void installTranslator()
         break;
     }
 
+    qApp->setProperty("uiLanguage", language == QLocale::Chinese ? "zh_CN" : "en_US");
+    qApp->removeTranslator(&translator);
     auto loaded = translator.load(languagePath);
     if (!loaded) {
         qWarning() << "Failed to load translation file:" << languagePath;

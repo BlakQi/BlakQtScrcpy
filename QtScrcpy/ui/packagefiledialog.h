@@ -19,6 +19,9 @@ class PackageFileDialog : public QDialog
 public:
     explicit PackageFileDialog(const QString &serial, QWidget *parent = nullptr);
 
+protected:
+    void changeEvent(QEvent *event) override;
+
 private:
     enum Operation {
         OpNone,
@@ -32,6 +35,7 @@ private:
         OpListChildrenRoot,
         OpDownloadPrepare,
         OpDownloadPull,
+        OpDownloadPullTemp,
         OpDownloadCleanup,
         OpUploadPush,
         OpUploadApply,
@@ -61,6 +65,8 @@ private:
     bool retryFileListWithRunAs(Operation operation, const QString &message);
     bool retryFileListWithRoot(Operation operation, const QString &message);
     bool retryLoadPackagesWithRoot(Operation operation, const QString &message);
+    bool prepareDownloadWithRoot();
+    bool retryDownloadWithRoot(Operation operation, const QString &message);
     void addFileItems(const QString &output, QTreeWidgetItem *parent);
     QTreeWidgetItem *findItemByRemotePath(const QString &remotePath) const;
     QTreeWidgetItem *findItemByRemotePath(QTreeWidgetItem *parent, const QString &remotePath) const;
@@ -69,8 +75,10 @@ private:
     QString packageNameForPath(const QString &path) const;
     QString packagePath() const;
     QString normalizePackagePath(const QString &path) const;
+    QString directoryListPath(const QString &path) const;
     QString joinPackagePath(const QString &base, const QString &name) const;
     QString shellQuote(const QString &text) const;
+    QString rootShellCommand(const QString &command) const;
     QString selectedName() const;
     QString selectedRemotePath() const;
     QStringList selectedRemotePaths() const;
@@ -81,6 +89,8 @@ private:
     QComboBox *m_packageBox = nullptr;
     QLineEdit *m_pathEdit = nullptr;
     QTreeWidget *m_fileTree = nullptr;
+    QLabel *m_packageLabel = nullptr;
+    QLabel *m_pathLabel = nullptr;
     QLabel *m_statusLabel = nullptr;
     QPushButton *m_loadPackagesBtn = nullptr;
     QPushButton *m_refreshBtn = nullptr;
@@ -95,6 +105,8 @@ private:
     QString m_pendingLocalPath;
     QString m_pendingRemotePath;
     QString m_pendingTempPath;
+    QStringList m_pendingPreparedNames;
+    QString m_pendingDownloadError;
     QString m_pendingName;
     QString m_pendingListParentPath;
     QStringList m_pendingDeletePaths;

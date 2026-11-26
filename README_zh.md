@@ -33,6 +33,12 @@ Release 中的 `BlakQtScrcpy-win-x64.zip` 包含 Windows x64 可执行文件和�
 
 ## 使用说明
 
+图文操作指南：[简体中文](docs/USER_GUIDE_zh.md) | [English](docs/USER_GUIDE_en.md)，包含设备连接、网段扫描和 APK 安装。
+
+离线阅读：[中文 HTML](docs/USER_GUIDE_zh.html) | [English HTML](docs/USER_GUIDE_en.html)。
+
+在“启用精简模式”旁的语言下拉框选择简体中文或 English，界面即时切换并保存选择。
+
 1. 在 Android 设备中开启开发者选项和 USB 调试。
 2. 使用 USB 或无线 ADB 将设备连接到电脑。
 3. 启动 `调试专用版V1.2.exe`。

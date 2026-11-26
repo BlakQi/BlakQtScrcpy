@@ -371,7 +371,22 @@ QString Config::getLanguage()
     m_settings->beginGroup(GROUP_COMMON);
     language = m_settings->value(COMMON_LANGUAGE_KEY, COMMON_LANGUAGE_DEF).toString();
     m_settings->endGroup();
+    m_userData->beginGroup(GROUP_COMMON);
+    language = m_userData->value(COMMON_LANGUAGE_KEY, language).toString();
+    m_userData->endGroup();
     return language;
+}
+
+void Config::setLanguage(const QString &language)
+{
+    if ((language != "zh_CN" && language != "en_US") || getLanguage() == language) {
+        return;
+    }
+    m_userData->beginGroup(GROUP_COMMON);
+    m_userData->setValue(COMMON_LANGUAGE_KEY, language);
+    m_userData->endGroup();
+    m_userData->sync();
+    emit languageChanged();
 }
 
 QString Config::getTitle()

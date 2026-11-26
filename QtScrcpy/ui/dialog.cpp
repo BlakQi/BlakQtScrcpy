@@ -22,6 +22,7 @@
 #include <QPushButton>
 #include <QRandomGenerator>
 #include <QSet>
+#include <QSignalBlocker>
 #include <QStyledItemDelegate>
 #include <QPainter>
 #include <QStandardPaths>
@@ -322,6 +323,12 @@ void Dialog::initUI()
     //setWindowFlags(windowFlags() | Qt::WindowMinimizeButtonHint | Qt::WindowCloseButtonHint | Qt::CustomizeWindowHint);
 
     setWindowTitle(Config::getInstance().getTitle());
+    ui->languageBox->setItemData(0, "zh_CN");
+    ui->languageBox->setItemData(1, "en_US");
+    ui->languageBox->setCurrentIndex(qApp->property("uiLanguage").toString() == "zh_CN" ? 0 : 1);
+    connect(ui->languageBox, QOverload<int>::of(&QComboBox::activated), this, [this](int index) {
+        Config::getInstance().setLanguage(ui->languageBox->itemData(index).toString());
+    });
 #ifdef Q_OS_LINUX
     // Set window icon (inherits from application icon set in main.cpp)
     // If application icon was set, this will use it automatically
@@ -335,6 +342,8 @@ void Dialog::initUI()
 #endif
 
     ui->bitRateEdit->setValidator(new QIntValidator(1, 99999, this));
+    ui->serialBox->setMinimumContentsLength(22);
+    ui->serialBox->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
 
     ui->maxSizeBox->addItem("640");
     ui->maxSizeBox->addItem("720");
@@ -388,6 +397,57 @@ void Dialog::initUI()
         connect(button, &QPushButton::clicked, this, &Dialog::on_scanLanAdbBtn_clicked);
     }
 
+}
+
+void Dialog::changeEvent(QEvent *event)
+{
+    QWidget::changeEvent(event);
+    if (event->type() != QEvent::LanguageChange || !ui) {
+        return;
+    }
+
+    // Designer also retranslates empty editable combo text; preserve connection input.
+    const QString host = ui->deviceIpEdt->currentText();
+    const QString port = ui->devicePortEdt->currentText();
+    const QSignalBlocker hostBlocker(ui->deviceIpEdt);
+    const QSignalBlocker portBlocker(ui->devicePortEdt);
+    ui->retranslateUi(this);
+    setWindowTitle(Config::getInstance().getTitle());
+    ui->deviceIpEdt->setCurrentText(host);
+    ui->devicePortEdt->setCurrentText(port);
+    ui->languageBox->setCurrentIndex(qApp->property("uiLanguage").toString() == "zh_CN" ? 0 : 1);
+    ui->maxSizeBox->setItemText(5, tr("original"));
+    ui->lockOrientationBox->setItemText(0, tr("no lock"));
+    if (m_showWindow) {
+        m_showWindow->setText(tr("show"));
+        m_quit->setText(tr("quit"));
+    }
+    for (auto button : m_scanLanAdbBtns) {
+        button->setText(m_lanScanRunning ? tr("扫描中") : tr("扫描"));
+    }
+    if (m_lanScanDialog) {
+        m_lanScanDialog->setWindowTitle(tr("Scan ADB devices"));
+        m_lanScanSegmentLabel->setText(tr("LAN segment:"));
+        m_lanScanPortLabel->setText(tr("Port:"));
+        m_lanScanStartBtn->setText(m_lanScanRunning ? tr("扫描中") : tr("开始扫描"));
+        m_lanScanCloseBtn->setText(tr("关闭"));
+        if (m_lanScanTotalConnects == 0) {
+            m_lanScanStatusLabel->setText(tr("Ready"));
+        } else if (m_lanScanRunning) {
+            updateLanScanProgress(tr("Connecting adb: %1/%2, running: %3, found: %4")
+                                      .arg(m_lanScanFinishedConnects).arg(m_lanScanTotalConnects)
+                                      .arg(m_lanScanAdbProcesses.size()).arg(m_lanScanConnectedHosts.size()));
+        } else {
+            updateLanScanProgress(m_lanScanConnectedHosts.isEmpty()
+                                      ? tr("Finished: no adb devices found")
+                                      : tr("Finished: %1 device(s) found").arg(m_lanScanConnectedHosts.size()));
+        }
+        for (int i = 0; i < m_lanScanResultList->count() && i < m_lanScanConnectedHosts.size(); ++i) {
+            m_lanScanResultList->item(i)->setText(tr("Found: %1").arg(m_lanScanConnectedHosts.at(i)));
+        }
+    }
+    layout()->invalidate();
+    adjustSize();
 }
 
 void Dialog::updateBootConfig(bool toView)
@@ -691,7 +751,7 @@ void Dialog::startLanScan(const QString &segment)
                .arg(scanSegment)
                .arg(m_lanScanPort)
                .arg(hosts.size()));
-    updateLanScanProgress(QString("Connecting adb: 0/%1, concurrent: %2")
+    updateLanScanProgress(tr("Connecting adb: 0/%1, concurrent: %2")
                               .arg(m_lanScanTotalConnects)
                               .arg(m_lanScanMaxConcurrent));
     connectNextLanScanHost();
@@ -1461,12 +1521,14 @@ void Dialog::showLanScanDialog()
         auto mainLayout = new QVBoxLayout(m_lanScanDialog);
         auto inputLayout = new QHBoxLayout();
 
-        inputLayout->addWidget(new QLabel(tr("LAN segment:"), m_lanScanDialog));
+        m_lanScanSegmentLabel = new QLabel(tr("LAN segment:"), m_lanScanDialog);
+        inputLayout->addWidget(m_lanScanSegmentLabel);
         m_lanScanSegmentEdt = new QLineEdit(m_lanScanDialog);
         m_lanScanSegmentEdt->setPlaceholderText("192.168.1.0/24");
         inputLayout->addWidget(m_lanScanSegmentEdt, 1);
 
-        inputLayout->addWidget(new QLabel(tr("Port:"), m_lanScanDialog));
+        m_lanScanPortLabel = new QLabel(tr("Port:"), m_lanScanDialog);
+        inputLayout->addWidget(m_lanScanPortLabel);
         m_lanScanPortEdt = new QLineEdit(m_lanScanDialog);
         m_lanScanPortEdt->setMaximumWidth(72);
         m_lanScanPortEdt->setPlaceholderText("5555");
@@ -1474,6 +1536,7 @@ void Dialog::showLanScanDialog()
         mainLayout->addLayout(inputLayout);
 
         m_lanScanStatusLabel = new QLabel(tr("Ready"), m_lanScanDialog);
+        m_lanScanStatusLabel->setWordWrap(true);
         mainLayout->addWidget(m_lanScanStatusLabel);
 
         m_lanScanProgress = new QProgressBar(m_lanScanDialog);
@@ -1593,13 +1656,13 @@ void Dialog::connectNextLanScanHost()
                 m_lanScanConnectedHosts << addr;
                 saveIpHistory(host);
                 savePortHistory(m_lanScanPort);
-                addLanScanResult(QString("Found: %1").arg(addr));
+                addLanScanResult(tr("Found: %1").arg(addr));
                 outLog(QString("adb device found: %1").arg(addr));
             }
 
             ++m_lanScanFinishedConnects;
             m_lanScanAdbProcesses.remove(process);
-            updateLanScanProgress(QString("Connecting adb: %1/%2, running: %3, found: %4")
+            updateLanScanProgress(tr("Connecting adb: %1/%2, running: %3, found: %4")
                                       .arg(m_lanScanFinishedConnects)
                                       .arg(m_lanScanTotalConnects)
                                       .arg(m_lanScanAdbProcesses.size())
@@ -1614,7 +1677,7 @@ void Dialog::connectNextLanScanHost()
 
             ++m_lanScanFinishedConnects;
             m_lanScanAdbProcesses.remove(process);
-            updateLanScanProgress(QString("Connecting adb: %1/%2, running: %3, found: %4")
+            updateLanScanProgress(tr("Connecting adb: %1/%2, running: %3, found: %4")
                                       .arg(m_lanScanFinishedConnects)
                                       .arg(m_lanScanTotalConnects)
                                       .arg(m_lanScanAdbProcesses.size())
@@ -1653,7 +1716,7 @@ void Dialog::finishLanScan()
         updateLanScanProgress(tr("Finished: no adb devices found"));
     } else {
         outLog(QString("LAN adb scan finished: %1 device(s)").arg(m_lanScanConnectedHosts.size()));
-        updateLanScanProgress(QString("Finished: %1 device(s) found").arg(m_lanScanConnectedHosts.size()));
+        updateLanScanProgress(tr("Finished: %1 device(s) found").arg(m_lanScanConnectedHosts.size()));
         ui->deviceIpEdt->setCurrentText(m_lanScanConnectedHosts.first().split(":").first());
         ui->devicePortEdt->setCurrentText(m_lanScanPort);
     }

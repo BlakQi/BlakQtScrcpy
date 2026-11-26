@@ -1,4 +1,5 @@
 #include <QDebug>
+#include <QEvent>
 #include <QFileDialog>
 #include <QHideEvent>
 #include <QMouseEvent>
@@ -33,6 +34,15 @@ ToolForm::ToolForm(QWidget *adsorbWidget, AdsorbPositions adsorbPos) : MagneticW
 ToolForm::~ToolForm()
 {
     delete ui;
+}
+
+void ToolForm::changeEvent(QEvent *event)
+{
+    MagneticWidget::changeEvent(event);
+    if (event->type() == QEvent::LanguageChange && ui) {
+        ui->retranslateUi(this);
+        initStyle();
+    }
 }
 
 void ToolForm::setSerial(const QString &serial)
