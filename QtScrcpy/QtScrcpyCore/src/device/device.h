@@ -65,6 +65,7 @@ public:
     void installApkRequest(const QString &apkFile) override;
 
     void screenshot() override;
+    void screenshotToFile(const QString &filePath) override;
     void showTouch(bool show) override;
 
     bool isReversePort(quint16 port) override;
@@ -76,6 +77,7 @@ public:
 private:
     void initSignals();
     bool saveFrame(int width, int height, uint8_t* dataRGB32);
+    bool saveFrame(int width, int height, uint8_t* dataRGB32, const QString &filePath);
 
 private:
     // server relevant

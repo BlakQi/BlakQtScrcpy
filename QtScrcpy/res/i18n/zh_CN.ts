@@ -655,4 +655,71 @@
         <translation>扫描</translation>
     </message>
 </context>
+<context>
+    <name>ScreenshotDialog</name>
+    <message>
+        <source>Screenshot</source>
+        <translation>截图</translation>
+    </message>
+    <message>
+        <source>Screenshot save folder</source>
+        <translation>截图保存目录</translation>
+    </message>
+    <message>
+        <source>Browse...</source>
+        <translation>浏览...</translation>
+    </message>
+    <message>
+        <source>Save folder</source>
+        <translation>保存目录</translation>
+    </message>
+    <message>
+        <source>File name</source>
+        <translation>文件名</translation>
+    </message>
+    <message>
+        <source>Take screenshot</source>
+        <translation>截图</translation>
+    </message>
+    <message>
+        <source>Choose screenshot folder</source>
+        <translation>选择截图目录</translation>
+    </message>
+    <message>
+        <source>Choose a save folder.</source>
+        <translation>请选择保存目录。</translation>
+    </message>
+    <message>
+        <source>Enter a valid file name.</source>
+        <translation>请输入有效的文件名。</translation>
+    </message>
+    <message>
+        <source>Screenshots are saved as PNG files.</source>
+        <translation>截图以 PNG 格式保存。</translation>
+    </message>
+    <message>
+        <source>Could not create the save folder.</source>
+        <translation>无法创建保存目录。</translation>
+    </message>
+    <message>
+        <source>A file with this name already exists.</source>
+        <translation>同名文件已存在。</translation>
+    </message>
+    <message>
+        <source>The device is not connected.</source>
+        <translation>设备未连接。</translation>
+    </message>
+    <message>
+        <source>Capturing...</source>
+        <translation>正在截图...</translation>
+    </message>
+    <message>
+        <source>Saved to: %1</source>
+        <translation>已保存到：%1</translation>
+    </message>
+    <message>
+        <source>Could not save the screenshot.</source>
+        <translation>截图保存失败。</translation>
+    </message>
+</context>
 </TS>

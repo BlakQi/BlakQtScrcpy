@@ -115,6 +115,10 @@ void VideoBuffer::peekRenderedFrame(std::function<void(int width, int height, ui
 
     lock();
     auto frame = m_renderingframe;
+    if (!frame) {
+        unLock();
+        return;
+    }
     int width = frame->width;
     int height = frame->height;
     int linesize = frame->linesize[0];
@@ -124,6 +128,7 @@ void VideoBuffer::peekRenderedFrame(std::function<void(int width, int height, ui
     AVFrame *rgbFrame = av_frame_alloc();
     if (!rgbFrame) {
         delete [] rgbBuffer;
+        unLock();
         return;
     }
 
@@ -139,12 +144,15 @@ void VideoBuffer::peekRenderedFrame(std::function<void(int width, int height, ui
     if (!ret) {
         delete [] rgbBuffer;
         av_free(rgbFrame);
+        unLock();
         return;
     }
     ret = convert.convert(frame, rgbFrame);
     if (!ret) {
+        convert.deInit();
         delete [] rgbBuffer;
         av_free(rgbFrame);
+        unLock();
         return;
     }
     convert.deInit();

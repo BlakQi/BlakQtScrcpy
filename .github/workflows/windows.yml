@@ -20,7 +20,7 @@ jobs:
       BUILD_TYPE: Release
       BUILD_DIR: ci/build_temp/actions-win-x64
       PACKAGE_NAME: BlakQtScrcpy-win-x64
-      EXE_NAME: 调试专用版V1.2.exe
+      EXE_NAME: 调试专用版V1.3.exe
 
     steps:
       - name: Checkout
@@ -122,7 +122,7 @@ jobs:
           body: |
             自动构建的 Windows x64 最新版本。
 
-            exe: 调试专用版V1.2.exe
+            exe: 调试专用版V1.3.exe
             Includes Chinese and English illustrated user guides in docs/.
           files: ${{ steps.package.outputs.zip-path }}
           make_latest: true

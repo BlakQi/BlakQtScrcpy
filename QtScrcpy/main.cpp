@@ -93,7 +93,7 @@ int main(int argc, char *argv[])
 
     g_oldMessageHandler = qInstallMessageHandler(myMessageOutput);
     QApplication a(argc, argv);
-    a.setApplicationName(QString::fromUtf8("调试专用版V1.2"));
+    a.setApplicationName(QString::fromUtf8("调试专用版V1.3"));
 
     // Set application icon for Linux (taskbar icon)
 #ifdef Q_OS_LINUX

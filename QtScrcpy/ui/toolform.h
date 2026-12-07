@@ -14,6 +14,7 @@ namespace Ui
 
 class Device;
 class PackageFileDialog;
+class ScreenshotDialog;
 class QSizeGrip;
 class ToolForm : public MagneticWidget
 {
@@ -70,6 +71,7 @@ private:
     bool m_isHost = false;
     QPointer<QSizeGrip> m_sizeGrip;
     QPointer<PackageFileDialog> m_packageFileDialog;
+    QPointer<ScreenshotDialog> m_screenshotDialog;
 };
 
 #endif // TOOLFORM_H

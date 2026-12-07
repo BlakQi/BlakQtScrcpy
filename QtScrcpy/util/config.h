@@ -52,6 +52,8 @@ public:
     // user data:common
     void setUserBootConfig(const UserBootConfig &config);
     UserBootConfig getUserBootConfig();
+    QString getScreenshotPath();
+    void setScreenshotPath(const QString &path);
     void setTrayMessageShown(bool shown);
     bool getTrayMessageShown();
 

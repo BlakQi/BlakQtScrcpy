@@ -83,6 +83,7 @@ public:
 signals:
     void deviceConnected(bool success, const QString& serial, const QString& deviceName, const QSize& size);
     void deviceDisconnected(QString serial);
+    void screenshotSaved(const QString &filePath, bool success);
 
 public:
     virtual void setUserData(void* data) = 0;
@@ -118,6 +119,7 @@ public:
     virtual void installApkRequest(const QString &apkFile) = 0;
 
     virtual void screenshot() = 0;
+    virtual void screenshotToFile(const QString &filePath) = 0;
     virtual void showTouch(bool show) = 0;
 
     virtual bool isReversePort(quint16 port) = 0;

@@ -11,6 +11,7 @@
 #include "packagefiledialog.h"
 #include "toolform.h"
 #include "ui_toolform.h"
+#include "screenshotdialog.h"
 #include "videoform.h"
 #include "../groupcontroller/groupcontroller.h"
 
@@ -231,11 +232,13 @@ void ToolForm::on_powerBtn_clicked()
 
 void ToolForm::on_screenShotBtn_clicked()
 {
-    auto device = qsc::IDeviceManage::getInstance().getDevice(m_serial);
-    if (!device) {
-        return;
+    if (!m_screenshotDialog) {
+        m_screenshotDialog = new ScreenshotDialog(parentWidget(), m_serial);
     }
-    device->screenshot();
+
+    m_screenshotDialog->show();
+    m_screenshotDialog->raise();
+    m_screenshotDialog->activateWindow();
 }
 
 void ToolForm::on_volumeUpBtn_clicked()

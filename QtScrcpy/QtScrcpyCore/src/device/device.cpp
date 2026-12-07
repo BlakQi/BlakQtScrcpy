@@ -111,6 +111,25 @@ void Device::screenshot()
     });
 }
 
+void Device::screenshotToFile(const QString &filePath)
+{
+    if (!m_decoder || filePath.isEmpty()) {
+        emit screenshotSaved(filePath, false);
+        return;
+    }
+
+    const QString targetPath = filePath;
+    bool frameAvailable = false;
+    m_decoder->peekFrame([this, targetPath, &frameAvailable](int width, int height, uint8_t* dataRGB32) {
+        frameAvailable = true;
+        emit screenshotSaved(targetPath, saveFrame(width, height, dataRGB32, targetPath));
+    });
+
+    if (!frameAvailable) {
+        emit screenshotSaved(targetPath, false);
+    }
+}
+
 void Device::showTouch(bool show)
 {
     AdbProcess *adb = new qsc::AdbProcess();
@@ -609,9 +628,6 @@ bool Device::saveFrame(int width, int height, uint8_t* dataRGB32)
         return false;
     }
 
-    QImage rgbImage(dataRGB32, width, height, QImage::Format_RGB32);
-
-    // save
     QString absFilePath;
     QString fileDir(m_params.recordPath);
     if (fileDir.isEmpty()) {
@@ -626,12 +642,23 @@ bool Device::saveFrame(int width, int height, uint8_t* dataRGB32)
     fileName += ".png";
     QDir dir(fileDir);
     absFilePath = dir.absoluteFilePath(fileName);
-    int ret = rgbImage.save(absFilePath, "PNG", 100);
+
+    return saveFrame(width, height, dataRGB32, absFilePath);
+}
+
+bool Device::saveFrame(int width, int height, uint8_t* dataRGB32, const QString &filePath)
+{
+    if (!dataRGB32 || filePath.isEmpty()) {
+        return false;
+    }
+
+    QImage rgbImage(dataRGB32, width, height, QImage::Format_RGB32);
+    int ret = rgbImage.save(filePath, "PNG", 100);
     if (!ret) {
         return false;
     }
 
-    qInfo() << "screenshot save to " << absFilePath;
+    qInfo() << "screenshot save to " << filePath;
     return true;
 }
 

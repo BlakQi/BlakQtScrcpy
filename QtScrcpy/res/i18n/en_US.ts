@@ -655,4 +655,71 @@
         <translation>Scan</translation>
     </message>
 </context>
+<context>
+    <name>ScreenshotDialog</name>
+    <message>
+        <source>Screenshot</source>
+        <translation>Screenshot</translation>
+    </message>
+    <message>
+        <source>Screenshot save folder</source>
+        <translation>Screenshot save folder</translation>
+    </message>
+    <message>
+        <source>Browse...</source>
+        <translation>Browse...</translation>
+    </message>
+    <message>
+        <source>Save folder</source>
+        <translation>Save folder</translation>
+    </message>
+    <message>
+        <source>File name</source>
+        <translation>File name</translation>
+    </message>
+    <message>
+        <source>Take screenshot</source>
+        <translation>Take screenshot</translation>
+    </message>
+    <message>
+        <source>Choose screenshot folder</source>
+        <translation>Choose screenshot folder</translation>
+    </message>
+    <message>
+        <source>Choose a save folder.</source>
+        <translation>Choose a save folder.</translation>
+    </message>
+    <message>
+        <source>Enter a valid file name.</source>
+        <translation>Enter a valid file name.</translation>
+    </message>
+    <message>
+        <source>Screenshots are saved as PNG files.</source>
+        <translation>Screenshots are saved as PNG files.</translation>
+    </message>
+    <message>
+        <source>Could not create the save folder.</source>
+        <translation>Could not create the save folder.</translation>
+    </message>
+    <message>
+        <source>A file with this name already exists.</source>
+        <translation>A file with this name already exists.</translation>
+    </message>
+    <message>
+        <source>The device is not connected.</source>
+        <translation>The device is not connected.</translation>
+    </message>
+    <message>
+        <source>Capturing...</source>
+        <translation>Capturing...</translation>
+    </message>
+    <message>
+        <source>Saved to: %1</source>
+        <translation>Saved to: %1</translation>
+    </message>
+    <message>
+        <source>Could not save the screenshot.</source>
+        <translation>Could not save the screenshot.</translation>
+    </message>
+</context>
 </TS>

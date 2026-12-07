@@ -15,7 +15,7 @@
 #define COMMON_LANGUAGE_DEF "Auto"
 
 #define COMMON_TITLE_KEY "WindowTitle"
-#define COMMON_TITLE_DEF QString::fromUtf8("调试专用版V1.2")
+#define COMMON_TITLE_DEF QString::fromUtf8("调试专用版V1.3")
 
 #define COMMON_PUSHFILE_KEY "PushFilePath"
 #define COMMON_PUSHFILE_DEF "/sdcard/"
@@ -50,6 +50,7 @@
 // user config
 #define COMMON_RECORD_KEY "RecordPath"
 #define COMMON_RECORD_DEF ""
+#define COMMON_SCREENSHOT_PATH_KEY "ScreenshotPath"
 
 #define COMMON_BITRATE_KEY "BitRate"
 #define COMMON_BITRATE_DEF 2000000
@@ -204,6 +205,22 @@ UserBootConfig Config::getUserBootConfig()
     config.showToolbar =m_userData->value(COMMON_SHOW_TOOLBAR_KEY,COMMON_SHOW_TOOLBAR_DEF).toBool();
     m_userData->endGroup();
     return config;
+}
+
+QString Config::getScreenshotPath()
+{
+    m_userData->beginGroup(GROUP_COMMON);
+    QString path = m_userData->value(COMMON_SCREENSHOT_PATH_KEY).toString();
+    m_userData->endGroup();
+    return path;
+}
+
+void Config::setScreenshotPath(const QString &path)
+{
+    m_userData->beginGroup(GROUP_COMMON);
+    m_userData->setValue(COMMON_SCREENSHOT_PATH_KEY, path);
+    m_userData->endGroup();
+    m_userData->sync();
 }
 
 void Config::setTrayMessageShown(bool shown)

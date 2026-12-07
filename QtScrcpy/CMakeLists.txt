@@ -173,6 +173,8 @@ set(QC_UI_SOURCES
     ui/toolform.h
     ui/toolform.cpp
     ui/toolform.ui
+    ui/screenshotdialog.h
+    ui/screenshotdialog.cpp
     ui/packagefiledialog.h
     ui/packagefiledialog.cpp
     ui/videoform.h
@@ -308,7 +310,7 @@ set_target_properties(${PROJECT_NAME} PROPERTIES
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Windows")
     set_target_properties(${PROJECT_NAME} PROPERTIES
-        OUTPUT_NAME "调试专用版V1.2"
+        OUTPUT_NAME "调试专用版V1.3"
     )
 endif()
 
