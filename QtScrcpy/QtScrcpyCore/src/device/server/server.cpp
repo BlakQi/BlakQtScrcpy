@@ -66,6 +66,22 @@ bool Server::enableTunnelReverse()
     if (m_workProcess.isRuning()) {
         m_workProcess.kill();
     }
+
+    // Reserve the port before creating the ADB tunnel so other concurrent
+    // connections cannot select it between the availability check and listen.
+    m_serverSocket.setMaxPendingConnections(2);
+    const quint16 requestedPort = m_params.localPort;
+    if (!m_serverSocket.listen(QHostAddress::LocalHost, requestedPort)) {
+        qWarning() << "Cannot listen on port" << requestedPort << ":" << m_serverSocket.errorString()
+                   << "; requesting an available port";
+        if (!m_serverSocket.listen(QHostAddress::LocalHost, 0)) {
+            qCritical() << "Cannot listen on an available port:" << m_serverSocket.errorString();
+            return false;
+        }
+    }
+    m_params.localPort = m_serverSocket.serverPort();
+    qInfo() << "Reverse tunnel listening on local port" << m_params.localPort;
+
     m_workProcess.reverse(m_params.serial, QString(SOCKET_NAME_PREFIX "_%1").arg(m_params.scid, 8, 16, QChar('0')), m_params.localPort);
     return true;
 }
@@ -90,7 +106,10 @@ bool Server::enableTunnelForward()
     if (m_workProcess.isRuning()) {
         m_workProcess.kill();
     }
-    m_workProcess.forward(m_params.serial, m_params.localPort, QString(SOCKET_NAME_PREFIX "_%1").arg(m_params.scid, 8, 16, QChar('0')));
+    // Let ADB reserve an available port atomically; the chosen port is
+    // returned on stdout when the forward command completes.
+    m_params.localPort = 0;
+    m_workProcess.forward(m_params.serial, 0, QString(SOCKET_NAME_PREFIX "_%1").arg(m_params.scid, 8, 16, QChar('0')));
     return true;
 }
 bool Server::disableTunnelForward()
@@ -549,21 +568,13 @@ void Server::onWorkProcessResult(qsc::AdbProcess::ADB_EXEC_RESULT processResult)
                     // client listens and the server connects to the client. That way, the
                     // client can listen before starting the server app, so there is no need to
                     // try to connect until the server socket is listening on the device.
-                    m_serverSocket.setMaxPendingConnections(2);
-                    if (!m_serverSocket.listen(QHostAddress::LocalHost, m_params.localPort)) {
-                        qCritical() << QString("Could not listen on port %1").arg(m_params.localPort).toStdString().c_str();
-                        m_serverStartStep = SSS_NULL;
-                        disableTunnelReverse();
-                        emit serverStarted(false);
-                        break;
-                    }
-
                     m_serverStartStep = SSS_EXECUTE_SERVER;
                     startServerByStep();
                 } else if (qsc::AdbProcess::AER_SUCCESS_START != processResult) {
                     // 有一些设备reverse会报错more than o'ne device，adb的bug
                     // https://github.com/Genymobile/scrcpy/issues/5
                     qCritical("adb reverse failed");
+                    m_serverSocket.close();
                     m_tunnelForward = true;
                     m_serverStartStep = SSS_ENABLE_TUNNEL_FORWARD;
                     startServerByStep();
@@ -571,6 +582,16 @@ void Server::onWorkProcessResult(qsc::AdbProcess::ADB_EXEC_RESULT processResult)
                 break;
             case SSS_ENABLE_TUNNEL_FORWARD:
                 if (qsc::AdbProcess::AER_SUCCESS_EXEC == processResult) {
+                    bool validPort = false;
+                    const quint16 port = m_workProcess.getStdOut().trimmed().toUShort(&validPort);
+                    if (!validPort || port == 0) {
+                        qCritical() << "ADB did not return a valid forward port:" << m_workProcess.getStdOut();
+                        m_serverStartStep = SSS_NULL;
+                        emit serverStarted(false);
+                        break;
+                    }
+                    m_params.localPort = port;
+                    qInfo() << "Forward tunnel listening on local port" << m_params.localPort;
                     m_serverStartStep = SSS_EXECUTE_SERVER;
                     startServerByStep();
                 } else if (qsc::AdbProcess::AER_SUCCESS_START != processResult) {
